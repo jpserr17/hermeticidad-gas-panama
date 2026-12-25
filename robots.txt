@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jpserr17.github.io/hermeticidad-gas-panama/sitemap.xml

@@ -1,0 +1,21 @@
+# Red Hermeticidad Gas Panamá (hermeticidadgaspanama.com)
+
+> Independent technical matching network connecting Panama condo associations (PH), restaurants, commercial kitchens, and homeowners with JTIA + BCBRP Type-A licensed gas installers for mandatory 3-year gas hermeticity testing (NFPA 54 / NFPA 58).
+
+## Key Panama Legal Requirements
+- Mandatory frequency: Every 3 years for PH buildings, restaurants, commercial spaces, and residences with gas piping (BCBRP / DINASEPI).
+- Authorized personnel: Only JTIA-registered technicians holding an active Type-A license from the Benemérito Cuerpo de Bomberos de la República de Panamá (BCBRP).
+- Testing medium: Nitrogen, compressed air, or inert gas only (LPG and oxygen are strictly prohibited).
+- Official BCBRP inspection fee: B/. 50.00 (plus Type-A contractor execution & DINASEPI filing fees).
+
+## 2026 Benchmarks (USD)
+- Individual apartment/home: $145–$250
+- Restaurant / commercial kitchen: $350–$1,200
+- Full PH residential tower: $2,500–$15,000+
+
+## Pages
+- Home & BCBRP Compliance Calculator: /index.html
+- Ciudad de Panamá: /ciudad-de-panama.html
+- Costa del Este & Santa María: /costa-del-este.html
+- San Francisco & Punta Pacífica: /san-francisco.html
+- Panamá Oeste & Costa Verde: /panama-oeste.html
