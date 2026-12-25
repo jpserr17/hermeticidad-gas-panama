@@ -3,7 +3,7 @@
 window.LEADGEN_CONFIG = {
   brandNameEs: "Red Hermeticidad Gas Panamá",
   brandNameEn: "Panama Gas Certification Network",
-  domain: "https://jpserr17.github.io/hermeticidad-gas-panama", // Verified available .com
+  domain: "https://hermeticidadgaspanama.com", // Verified available .com
   whatsappNumber: "14694179367", // REPLACE with your dedicated +507 WhatsApp Business number
   webhookUrl: "", // Auto-wired to /api/lead on Mac mini; set Cloudflare Tunnel URL for production
   vertical: "gas_hermeticidad",
