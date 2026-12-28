@@ -41,10 +41,8 @@ h1 { font-size: clamp(1.95rem, 3.8vw, 2.9rem); line-height: 1.12; letter-spacing
 }
 .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-.calc-box { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 14px; margin: 14px 0; }
-.calc-box.ok { background: #ecfdf5; border-color: #a7f3d0; }
-.calc-status { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--warn-ink); }
-.calc-box.ok .calc-status { color: var(--ok-ink); }
+.calc-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 14px 0; }
+.calc-status { font-size: 0.9rem; font-weight: 700; color: var(--ink); }
 .calc-price { font-size: 1.32rem; font-weight: 900; color: var(--ink); margin: 4px 0; }
 .calc-sub { font-size: 0.82rem; color: var(--muted); }
 
@@ -78,3 +76,19 @@ footer { background: #0f172a; color: #94a3b8; padding: 36px 0; font-size: 0.85re
 footer a { color: #e2e8f0; text-decoration: none; }
 .footer-grid { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 @media (max-width: 880px) { .hero-grid, .grid-3, .two-col { grid-template-columns: 1fr; } .nav-links { display: none; } }
+
+/* Keep anchor destinations clear of the sticky header. */
+.zone-chips[id], section.band[id] { scroll-margin-top: max(96px, 6rem); }
+.emergency-banner, .emergency-note { background: var(--warn-bg); color: var(--warn-ink); font-weight: 700; line-height: 1.45; }
+.emergency-banner { padding: 12px 0; }
+.emergency-note { margin: 0 0 16px; border-left: 4px solid var(--accent-dark); border-radius: 6px; padding: 12px; font-size: 0.95rem; }
+.emergency-note p.container { padding: 0; }
+[data-safety-lang] + [data-safety-lang]:not([hidden]) { margin-top: 0.4rem; }
+[data-safety-lang][hidden] + [data-safety-lang] { margin-top: 0; }
+.sources { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin-top: 1.2rem; }
+.sources a { color: #184e77; text-underline-offset: 3px; font-weight: 600; overflow-wrap: anywhere; }
+details.faq summary { list-style: revert; }
+@media (max-width: 480px) {
+  .trust-pills { grid-template-columns: minmax(0,1fr); }
+  table.pricing-table { table-layout: fixed; overflow-wrap: anywhere; }
+}

@@ -1,21 +1,27 @@
 # Red Hermeticidad Gas Panamá (hermeticidadgaspanama.com)
 
-> Independent technical matching network connecting Panama condo associations (PH), restaurants, commercial kitchens, and homeowners with JTIA + BCBRP Type-A licensed gas installers for mandatory 3-year gas hermeticity testing (NFPA 54 / NFPA 58).
+> ¿Hueles gas? Evacúa de inmediato y llama al 103 desde un lugar seguro. No esperes una cotización.
+> Smell gas? Evacuate immediately. From a safe place, call 103. Do not wait for a quote.
 
-## Key Panama Legal Requirements
-- Mandatory frequency: Every 3 years for PH buildings, restaurants, commercial spaces, and residences with gas piping (BCBRP / DINASEPI).
-- Authorized personnel: Only JTIA-registered technicians holding an active Type-A license from the Benemérito Cuerpo de Bomberos de la República de Panamá (BCBRP).
-- Testing medium: Nitrogen, compressed air, or inert gas only (LPG and oxygen are strictly prohibited).
-- Official BCBRP inspection fee: B/. 50.00 (plus Type-A contractor execution & DINASEPI filing fees).
+Sitio independiente para solicitar cotizaciones por WhatsApp. La cobertura y el precio se confirman con el profesional. El sitio no emite certificados ni representa a Bomberos de Panamá.
+Independent quote requests via WhatsApp. Confirm coverage and price with the professional. This site does not issue certificates or represent Panama’s fire department.
 
-## 2026 Benchmarks (USD)
-- Individual apartment/home: $145–$250
-- Restaurant / commercial kitchen: $350–$1,200
-- Full PH residential tower: $2,500–$15,000+
+## Antes de contratar / Before hiring
+- Bomberos de Panamá indica un intervalo de tres años para instalaciones de gas por tubería o a granel. Verifica la fecha de la última prueba y pide al profesional su constancia de idoneidad para esta prueba.
+- Panama’s fire department specifies a three-year interval for piped and bulk gas systems. Check the last test date and ask to see the professional’s credentials for this work.
+- [Pruebas e idoneidad / Gas tests and credentials](https://www.bomberos.gob.pa/2026/01/16/bcbrp-advierte-sobre-riesgos-por-falsificacion-de-pruebas-de-hermeticidad-y-trabajos-no-idoneos/)
+- [Fugas de gas / Gas leaks](https://www.bomberos.gob.pa/2025/07/23/que-hacer-ante-una-fuga-de-gas-domestico-estar-alerta-puede-salvar-vidas/)
 
-## Pages
-- Home & BCBRP Compliance Calculator: /
-- Ciudad de Panamá: /ciudad-de-panama.html
-- Costa del Este & Santa María: /costa-del-este.html
-- San Francisco & Punta Pacífica: /san-francisco.html
-- Panamá Oeste & Costa Verde: /panama-oeste.html
+## Ejemplos de presupuesto / Sample budgets
+- El cálculo supone USD 50 para posibles gastos. Confirma los importes con el profesional.
+- The estimate assumes USD 50 for possible expenses. Confirm amounts with the professional.
+- Apartamento o casa / Apartment or house — $145–$250 USD
+- Restaurante o local comercial / Restaurant or commercial space — $350–$1,200 USD
+- PH residencial completo / Entire condo building — $2,500–$15,000+ USD
+
+## Páginas / Pages
+- [Inicio / Home](/)
+- [Ciudad de Panamá](/ciudad-de-panama.html)
+- [Costa del Este y Santa María](/costa-del-este.html)
+- [San Francisco y Punta Pacífica](/san-francisco.html)
+- [Panamá Oeste y Costa Verde](/panama-oeste.html)

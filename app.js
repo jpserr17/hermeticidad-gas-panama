@@ -5,17 +5,17 @@
   function estimateGasTest(propType, units, yearsSince) {
     const u = Math.max(1, Math.min(500, Number(units) || 1));
     const yrs = Number(yearsSince);
-    const overdue = yrs >= 3 || isNaN(yrs);
-    const bomberosFee = 50; // Tasa oficial BCBRP por trámite/inspección
+    const overdue = yrs === 3; // Legacy indicator only for the explicit three-year option. Code 4 includes unknown dates.
+    const budgetAllowance = 50; // Budget assumption only. Keep the legacy API property below.
 
     let minTech = 120;
     let maxTech = 200;
     if (propType === "ph_completo") {
-      // PH towers: base trunk/manifold + per-apartment line certification
+      // PH towers: base trunk/manifold + per-apartment allowance
       minTech = Math.round((450 + u * 35) / 50) * 50;
       maxTech = Math.round((750 + u * 65) / 50) * 50;
     } else if (propType === "restaurante") {
-      // Commercial kitchens / NFPA 54-58 lines
+      // Commercial kitchens
       minTech = Math.round((250 + u * 45) / 25) * 25;
       maxTech = Math.round((450 + u * 80) / 25) * 25;
     } else if (propType === "industrial") {
@@ -29,9 +29,9 @@
 
     return {
       overdue,
-      bomberosFee,
-      minTotal: minTech + bomberosFee,
-      maxTotal: maxTech + bomberosFee,
+      bomberosFee: budgetAllowance,
+      minTotal: minTech + budgetAllowance,
+      maxTotal: maxTech + budgetAllowance,
       units: u
     };
   }
@@ -111,6 +111,9 @@ a.quote-jump:hover {background:#d2e8ed}
     language = lang;
     try { localStorage.setItem("gas_lang", lang); } catch (_) { /* Optional. */ }
     document.documentElement.lang = lang;
+    document.querySelectorAll("[data-safety-lang]").forEach((el) => {
+      el.hidden = el.lang !== lang;
+    });
     document.querySelectorAll("[data-en]").forEach((el) => {
       const txt = el.getAttribute("data-" + lang);
       if (txt !== null) el.textContent = txt;
@@ -135,17 +138,17 @@ a.quote-jump:hover {background:#d2e8ed}
 
     const lang = getLang();
     const res = estimateGasTest(typeEl.value, unitsEl.value, yrsEl.value);
-    const box = document.getElementById("calcBox");
-    box.classList.toggle("ok", !res.overdue);
-
-    document.getElementById("calcStatus").textContent = res.overdue
-      ? (lang === "es" ? "ALERTA: PRUEBA VENCIDA / OBLIGATORIA (NORMA 3 AÑOS BCBRP)" : "ALERT: MANDATORY / OVERDUE (3-YEAR BCBRP RULE)")
-      : (lang === "es" ? "PREVENTIVO / RENOVACIÓN PROGRAMADA (NFPA 54/58)" : "PREVENTIVE / SCHEDULED RENEWAL (NFPA 54/58)");
-
+    // The date selector cannot establish compliance or certificate validity.
+    const text = yrsEl.value === "3"
+      ? (lang === "es" ? "Han pasado tres años. Consulta cuándo corresponde la próxima prueba." : "It has been three years. Ask when the next test is due.")
+      : yrsEl.value === "2"
+        ? (lang === "es" ? "Revisa la fecha del último informe." : "Check the date on the last report.")
+        : (lang === "es" ? "Confirma la fecha de la última prueba con el profesional." : "Confirm the date of the last test with the professional.");
+    document.getElementById("calcStatus").textContent = text;
     document.getElementById("calcPrice").textContent = `$${res.minTotal.toLocaleString()} – $${res.maxTotal.toLocaleString()} USD`;
     document.getElementById("calcSub").textContent = lang === "es"
-      ? `Incluye estimado técnico idóneo Tipo A + tasa oficial Bomberos ($${res.bomberosFee}). Prueba con nitrógeno/aire comprimido (prohibido GLP/oxígeno).`
-      : `Includes Type-A licensed technician estimate + official Bomberos fee ($${res.bomberosFee}). Tested with nitrogen/compressed air per NFPA 54.`;
+      ? "El cálculo supone USD 50 para posibles gastos. Pide al profesional un desglose y confirma el total."
+      : "The estimate assumes USD 50 for possible expenses. Ask the professional for a breakdown and confirm the total.";
   }
 
   // Only a WhatsApp message received from the requester can create a case.
@@ -287,8 +290,8 @@ a.quote-jump:hover {background:#d2e8ed}
     note.dataset.es = "Podrás revisar el texto antes de enviarlo. No hace falta escribir tu número aquí.";
     note.dataset.en = "Review the message before sending. No need to enter your number here.";
     const sub = form.closest(".card").querySelector(".sub");
-    sub.dataset.es = "Consulta un estimado. Si te interesa, prepara un mensaje y envíalo desde tu WhatsApp para pedir la cotización.";
-    sub.dataset.en = "Check the estimate. To request a quote, prepare a message and send it from your WhatsApp.";
+    sub.dataset.es = "El valor es orientativo. Para pedir una cotización, revisa el mensaje y envíalo desde tu WhatsApp.";
+    sub.dataset.en = "This is a budget estimate. To request a quote, review the message and send it from WhatsApp.";
     statement.dataset.es = SPEC.es.terms;
     statement.dataset.en = SPEC.en.terms;
     for (const ev of ["input","change"]) form.addEventListener(ev,event => {
