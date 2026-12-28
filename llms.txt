@@ -14,7 +14,7 @@
 - Full PH residential tower: $2,500–$15,000+
 
 ## Pages
-- Home & BCBRP Compliance Calculator: /index.html
+- Home & BCBRP Compliance Calculator: /
 - Ciudad de Panamá: /ciudad-de-panama.html
 - Costa del Este & Santa María: /costa-del-este.html
 - San Francisco & Punta Pacífica: /san-francisco.html

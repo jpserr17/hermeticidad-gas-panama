@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Prueba de Hermeticidad de Gas en San Francisco y Punta Pacífica | Restaurantes y PHs</title>
   <meta name="description" content="Certifica la red de gas de tu restaurante o PH en San Francisco, Coco del Mar y Punta Pacífica con plomero idóneo Licencia Tipo A del Cuerpo de Bomberos de Panamá." />
+  <link rel="canonical" href="https://hermeticidadgaspanama.com/san-francisco.html" />
   <link rel="stylesheet" href="styles.css" />
   <script type="application/ld+json">
   {
@@ -12,7 +13,7 @@
     "@type": "Service",
     "name": "Red Hermeticidad Gas Panamá — Certificación BCBRP / NFPA 54 y 58",
     "serviceType": "Prueba de Hermeticidad y Certificación de Sistemas de Gas GLP",
-    "areaServed": ["Ciudad de Panamá", "Costa del Este", "San Francisco", "Punta Pacífica", "Panamá Oeste", "La Chorrera", "Arraiján", "Coronado"],
+    "areaServed": ["Ciudad de Panamá", "Costa del Este", "San Francisco", "Punta Pacífica"],
     "description": "Red independiente que conecta administraciones de PH, restaurantes, comercios y residencias en Panamá con plomeros e instaladores de gas idóneos con Licencia Tipo A vigente ante JTIA y el Benemérito Cuerpo de Bomberos (BCBRP).",
     "offers": {
       "@type": "AggregateOffer",
@@ -58,7 +59,7 @@
 <body data-default-zone="Ciudad de Panamá (San Francisco / Punta Pacífica / Marbella)">
   <header>
     <div class="container nav-row">
-      <a class="brand" href="index.html">
+      <a class="brand" href="/">
         <span class="brand-badge">G</span>
         <span data-es="Red Hermeticidad Gas Panamá" data-en="Panama Gas Certification Network">Red Hermeticidad Gas Panamá</span>
       </a>
@@ -114,7 +115,8 @@
           <h2 data-es="Calculadora de Hermeticidad y Cumplimiento BCBRP" data-en="BCBRP Gas Test Cost &amp; Compliance Calculator">Calculadora de Hermeticidad y Cumplimiento BCBRP</h2>
           <p class="sub" data-es="Verifica si estás vencido y recibe rango estimado 2026 + contacto de idóneo Tipo A." data-en="Check 3-year compliance status, get a 2026 estimate, and match with a Type-A licensed specialist.">Verifica si estás vencido y recibe rango estimado 2026 + contacto de idóneo Tipo A.</p>
 
-          <form id="gasForm">
+          <p id="quote-unavailable" role="status"><span lang="es">Si el formulario no carga, activa JavaScript y vuelve a cargar la página. No has enviado ninguna solicitud.</span><br><span lang="en">If the form does not load, enable JavaScript and reload this page. No request has been sent.</span></p>
+          <form hidden id="gasForm">
             <div class="two-col">
               <div class="field">
                 <label for="propType" data-es="1. Tipo de Inmueble" data-en="1. Property Type">1. Tipo de Inmueble</label>
@@ -181,17 +183,17 @@
             <div class="two-col">
               <div class="field">
                 <label for="fullName" data-es="Nombre / Administración PH" data-en="Name / Building Manager">Nombre / Administración PH</label>
-                <input id="fullName" type="text" required data-placeholder-es="Ej. María González (PH Torre Mar)" data-placeholder-en="e.g. Maria Gonzalez (PH Admin)" placeholder="Ej. María González (PH Torre Mar)" />
+                <input id="fullName" disabled hidden type="text" required data-placeholder-es="Ej. María González (PH Torre Mar)" data-placeholder-en="e.g. Maria Gonzalez (PH Admin)" placeholder="Ej. María González (PH Torre Mar)" />
               </div>
               <div class="field">
                 <label for="phone" data-es="WhatsApp / Teléfono" data-en="WhatsApp / Phone">WhatsApp / Teléfono</label>
-                <input id="phone" type="tel" required placeholder="+507 6XXX-XXXX" />
+                <input id="phone" disabled hidden type="tel" required placeholder="+507 6XXX-XXXX" />
               </div>
             </div>
 
             <div class="field">
               <label for="email" data-es="Correo Electrónico (para recibir cotización formal)" data-en="Email (for formal quote)">Correo Electrónico (para recibir cotización formal)</label>
-              <input id="email" type="email" required placeholder="administracion@tuempresa.com" />
+              <input id="email" disabled hidden type="email" required placeholder="administracion@tuempresa.com" />
             </div>
 
             <label class="consent-row">
@@ -290,7 +292,7 @@
         <p style="margin:6px 0 0;max-width:54ch;">Red independiente de conexión técnica para Pruebas de Hermeticidad de Gas (BCBRP / JTIA Licencia Tipo A / NFPA 54 y 58) en Panamá. Cumplimiento Ley 81 de 2019. Para fugas activas de emergencia llama al 103 (Bomberos).</p>
       </div>
       <div>
-        <div style="margin-bottom:6px;color:#fff;font-weight:700;">Cobertura por Zona</div>
+        <div style="margin-bottom:6px;color:#fff;font-weight:700;">Consultas por zona</div>
         <div><a href="ciudad-de-panama.html">Ciudad de Panamá</a></div>
         <div><a href="costa-del-este.html">Costa del Este &amp; Santa María</a></div>
         <div><a href="san-francisco.html">San Francisco &amp; Punta Pacífica</a></div>
@@ -300,6 +302,21 @@
   </footer>
 
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261228r1"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const note = document.getElementById("quote-unavailable");
+      if (!note || note.hidden) return;
+      const cfg = window.LEADGEN_CONFIG;
+      const form = document.querySelector("form");
+      if (cfg && cfg.leadPrefix === "GAS" && /^[1-9][0-9]{7,14}$/.test(cfg.whatsappNumber) &&
+          ["es","en"].includes(cfg.defaultLang) && !cfg.webhookUrl && form && document.querySelector(".hero .quote-jump") &&
+          form.querySelector('button[type="submit"]')?.dataset.en === "Prepare WhatsApp message →" &&
+          form.querySelector("#ley81Consent")?.required && form.querySelector(".consent-row span")?.textContent.includes("WhatsApp")) {
+        form.hidden = false;
+        note.hidden = true;
+      }
+    });
+  </script>
 </body>
 </html>
