@@ -15,9 +15,9 @@ Independent quote requests via WhatsApp. Confirm coverage and price with the pro
 ## Ejemplos de presupuesto / Sample budgets
 - El cálculo supone USD 50 para posibles gastos. Confirma los importes con el profesional.
 - The estimate assumes USD 50 for possible expenses. Confirm amounts with the professional.
-- Apartamento o casa / Apartment or house — $145–$250 USD
-- Restaurante o local comercial / Restaurant or commercial space — $350–$1,200 USD
-- PH residencial completo / Entire condo building — $2,500–$15,000+ USD
+- Apartamento o casa con 1 salida / Apartment or house with 1 outlet — $145–$225 USD
+- Restaurante con 4 salidas / Restaurant with 4 outlets — $475–$825 USD
+- PH de 40 apartamentos / Condo building with 40 units — $1,900–$3,400 USD
 
 ## Páginas / Pages
 - [Inicio / Home](/)

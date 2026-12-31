@@ -1,7 +1,16 @@
 (function () {
-  const cfg = window.LEADGEN_CONFIG || {};
-  if (cfg.leadPrefix !== "GAS" || !/^[1-9][0-9]{7,14}$/.test(cfg.whatsappNumber) || !["es","en"].includes(cfg.defaultLang) || cfg.webhookUrl) return;
+'use strict';
+const kind='gas',prefix='GAS',cfg=window.LEADGEN_CONFIG||{};
+function configured(){
+  return cfg.leadPrefix===prefix && /^[1-9][0-9]{7,14}$/.test(cfg.whatsappNumber) &&
+         ['es','en'].includes(cfg.defaultLang) && !cfg.webhookUrl;
+}
+if(!configured())return;
+const photo='assets/gas.webp';
+const areaPhotos={};
 
+const SPEC = {"es": {"start": "Hola, solicito una cotización de hermeticidad de gas", "fields": [{"id": "propType", "label": "Inmueble", "values": ["PH completo", "Restaurante o cocina comercial", "Apartamento o casa", "Hotel o industria"]}, {"id": "units", "label": "Unidades o salidas"}, {"id": "yearsSince", "label": "Última prueba", "values": ["Más de 3 años o sin constancia", "Hace 3 años", "Hace menos de 3 años"]}, {"id": "zone", "label": "Zona", "values": ["Ciudad de Panamá", "Costa del Este o Santa María", "Bella Vista, Obarrio o Casco Viejo", "Panamá Oeste", "Coronado o interior"]}, {"id": "urgency", "label": "Motivo", "values": ["Inspección de Bomberos o permiso", "Renovación", "Corte o reconexión", "Aseguradora o junta directiva"]}, {"id": "provider", "label": "Distribuidora", "values": ["Tropigas", "Panagas", "Tanque propio u otra"]}], "marker": "[GAS-V1|es] ", "terms": "Autorizo a Red Hermeticidad Gas Panamá a compartir mi número de WhatsApp y los datos de esta consulta con Incergas únicamente para contactarme, confirmar cobertura y cotizar la prueba de gas.", "review_zones": ["Panamá Oeste", "Coronado o interior"]}, "en": {"start": "Hi, I would like a gas tightness test quote", "fields": [{"id": "propType", "label": "Property", "values": ["Entire condo building", "Restaurant or commercial kitchen", "Apartment or house", "Hotel or industrial facility"]}, {"id": "units", "label": "Units or outlets"}, {"id": "yearsSince", "label": "Last test", "values": ["Over 3 years ago or no record", "3 years ago", "Under 3 years ago"]}, {"id": "zone", "label": "Area", "values": ["Panama City", "Costa del Este or Santa María", "Bella Vista, Obarrio or Casco Viejo", "Panama West", "Coronado or interior"]}, {"id": "urgency", "label": "Reason", "values": ["Fire department inspection or permit", "Renewal", "Disconnection or reconnection", "Insurer or board"]}, {"id": "provider", "label": "Supplier", "values": ["Tropigas", "Panagas", "Private tank or other"]}], "marker": "[GAS-V1|en] ", "terms": "I authorize Panama Gas Certification Network to share my WhatsApp number and these inquiry details with Incergas only to contact me, confirm coverage and quote the gas test.", "review_zones": ["Panama West", "Coronado or interior"]}};
+const FIELDS = {"propType": ["ph_completo", "restaurante", "apartamento_casa", "industrial"], "yearsSince": ["4", "3", "2"], "zone": ["Ciudad de Panamá (San Francisco / Punta Pacífica / Marbella)", "Costa del Este / Santa María / Chanis", "Casco Viejo / Bella Vista / El Cangrejo / Obarrio", "Panamá Oeste (Costa Verde / Arraiján / La Chorrera)", "Coronado / Playas / Interior"], "urgency": ["Inspección de Bomberos / Permiso pendiente (Urgente)", "Renovación trienal obligatoria del PH / Restaurante", "Corte o reconexión con Tropigas / Panagas", "Requisito de aseguradora o junta directiva"], "provider": ["Tropigas", "Panagas", "Tanque propio / Otro"]};
   function estimateGasTest(propType, units, yearsSince) {
     const u = Math.max(1, Math.min(500, Number(units) || 1));
     const yrs = Number(yearsSince);
@@ -36,79 +45,8 @@
     };
   }
 
-  window.estimatePanamaGasTest = estimateGasTest;
 
-
-  // The calculator stays usable in browsers where storage is unavailable.
-  let language = cfg.defaultLang;
-  try {
-    const saved = localStorage.getItem("gas_lang");
-    if (saved === "es" || saved === "en") language = saved;
-  } catch (_) { /* Session-only language. */ }
-  function getLang() { return language; }
-  function addUI() {
-    const style = document.createElement("style");
-    style.textContent = `.hero-grid > *, .field, .two-col > *, .estimate-top > *, .tl-top > *, .card {min-width:0}
-.card, .hero, footer {overflow-wrap:anywhere}
-.card {scroll-margin-block-start:90px}
-:where(input, select, .result-panel, .wa-link, .btn-primary) {scroll-margin-block-start:100px}
-.form-note {font-size:.87rem}
-.consent-row {cursor:pointer;font-size:.91rem;line-height:1.48;color:#243348}
-.consent-row input {height:21px;width:21px;accent-color:#0e594b}
-.result-panel {overflow-wrap:anywhere;scroll-margin:96px 0 18px}
-.result-panel.show {padding:17px;background:#f0fdf8;border-color:#97cbb6;color:#133a2f}
-.result-panel strong {font-size:1.06rem}
-.result-panel p {margin:7px 0 0}
-.result-panel .wa-link {display:block;text-align:center;padding:14px 12px;color:white;background:#066449;border-radius:9px;font-weight:750}
-.result-panel .wa-link:hover {background:#004c37}
-.result-panel details {margin-top:12px}
-.result-panel summary {cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.result-panel .draft-preview {white-space:pre-wrap;font:inherit;font-size:.86rem;margin:10px 0 0}
-#coverage {padding:12px;background:#fff4db;border-radius:8px;font-size:.9rem;color:#734705}
-[hidden] {display:none !important}
-a.quote-jump {display:inline-flex;align-items:center;justify-content:center;gap:15px;min-height:48px;font-size:1rem;padding:12px 17px;margin:0 0 20px;background:#f4fbff;color:#14213d;font-weight:750;border-radius:10px;text-decoration:none}
-a.quote-jump:hover {background:#d2e8ed}
-:where(a,button,input,select,summary):focus-visible {outline:3px solid #2881ca;outline-offset:3px}
-@media (max-width:880px){
-  .hero-grid,.two-col {grid-template-columns:minmax(0,1fr)}
-  .hero {padding:30px 0}
-  .brand {font-size:.94rem}
-  .brand-badge {flex-shrink:0}
-  .lang-toggle {display:flex;flex-shrink:0}
-  .lang-toggle button {min-height:38px;min-width:39px}
-  .nav-row {gap:8px}
-  .card {padding:18px}
-  .card input,.card select {max-width:100%;font-size:16px!important}
-  .card select,.card input:not([type=checkbox]) {min-height:46px}
-  .card .estimate-top,.card .tl-top {flex-wrap:wrap}
-  .card .estimate-price,.card .tl-price {white-space:normal}
-  .zone-chips a {overflow-wrap:anywhere;max-width:100%}
-  .band .container {overflow-x:auto}
-  .hero p.lead {font-size:1rem;margin-bottom:17px}
-  .hero .quote-jump {width:100%}
-  .hero .trust-pills {gap:8px}
-  table.pricing-table td,table.pricing-table th {padding:10px 7px;font-size:.86rem;overflow-wrap:anywhere}
-}
-@media (max-width:390px){
-  .container {padding-left:15px;padding-right:15px}
-  .card {padding:14px}
-  .hero h1 {font-size:1.8rem}
-}
-@media (prefers-reduced-motion:reduce){html {scroll-behavior:auto}}
-`;
-    document.head.append(style);
-    const lead = document.querySelector(".hero .lead");
-    if (lead) {
-      const jump = document.createElement("a");
-      jump.className = "quote-jump";
-      jump.href = "#" + document.querySelector(".hero .card").id;
-      jump.dataset.es = "Ver estimación y pedir cotización ↓";
-      jump.dataset.en = "See estimate and request a quote ↓";
-      lead.after(jump);
-    }
-  }
-  // Classify this document before language normalization. Keep only closed codes
-  // in memory. A tagged link or referring host is a hint, never proof of a sale.
+window.estimatePanamaGasTest=estimateGasTest;
   function taggedSource() {
     const tags = new URLSearchParams(location.search).getAll("utm_source");
     const allowed = ["facebook", "instagram", "reddit", "whatsapp", "google", "email", "partner", "qr", "direct", "share", "related", "facebook-expats", "facebook-coronado", "facebook-g01", "facebook-g02", "facebook-g03"];
@@ -215,229 +153,252 @@ a.quote-jump:hover {background:#d2e8ed}
     panel.hidden = false;
   }
 
-  function setLang(lang, selected = false) {
-    if (lang !== "es" && lang !== "en") return;
-    syncLanguageLinks(lang, selected);
-    renderedSearch = location.search;
-    language = lang;
-    if (selected) try { localStorage.setItem("gas_lang", lang); } catch (_) { /* Optional. */ }
-    document.documentElement.lang = lang;
-    try { installSharing(lang); } catch (_) { /* Optional sharing must not prevent a quote. */ }
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta?.getAttribute("data-meta-" + lang)) meta.content = meta.getAttribute("data-meta-" + lang);
-    document.querySelector(".lang-toggle")?.setAttribute("aria-label", lang === "es" ? "Idioma" : "Language");
-    document.querySelectorAll("[data-safety-lang]").forEach((el) => {
-      el.hidden = el.lang !== lang;
-    });
-    document.querySelectorAll("[data-en]").forEach((el) => {
-      const txt = el.getAttribute("data-" + lang);
-      if (txt !== null) el.textContent = txt;
-    });
-    document.querySelectorAll("[data-placeholder-en]").forEach((el) => {
-      const ph = el.getAttribute("data-placeholder-" + lang);
-      if (ph !== null) el.setAttribute("placeholder", ph);
-    });
-    document.querySelectorAll(".lang-toggle button").forEach((btn) => {
-      btn.classList.toggle("active", btn.getAttribute("data-lang-btn") === lang);
-      btn.setAttribute("aria-pressed", String(btn.dataset.langBtn === lang));
-    });
-    showUI(lang);
-    refreshCalc();
-  }
 
-  function refreshCalc() {
-    const typeEl = document.getElementById("propType");
-    const unitsEl = document.getElementById("units");
-    const yrsEl = document.getElementById("yearsSince");
-    if (!typeEl || !unitsEl || !yrsEl) return;
-
-    const lang = getLang();
-    const res = estimateGasTest(typeEl.value, unitsEl.value, yrsEl.value);
-    // The date selector cannot establish compliance or certificate validity.
-    const text = yrsEl.value === "3"
-      ? (lang === "es" ? "Han pasado tres años. Consulta cuándo corresponde la próxima prueba." : "It has been three years. Ask when the next test is due.")
-      : yrsEl.value === "2"
-        ? (lang === "es" ? "Revisa la fecha del último informe." : "Check the date on the last report.")
-        : (lang === "es" ? "Confirma la fecha de la última prueba con el profesional." : "Confirm the date of the last test with the professional.");
-    document.getElementById("calcStatus").textContent = text;
-    document.getElementById("calcPrice").textContent = `$${res.minTotal.toLocaleString()} – $${res.maxTotal.toLocaleString()} USD`;
-    document.getElementById("calcSub").textContent = lang === "es"
-      ? "El cálculo supone USD 50 para posibles gastos. Pide al profesional un desglose y confirma el total."
-      : "The estimate assumes USD 50 for possible expenses. Ask the professional for a breakdown and confirm the total.";
-  }
-
-  // Only a WhatsApp message received from the requester can create a case.
-  const PREFIX = "GAS";
-  const FIELDS = {"propType":["ph_completo","restaurante","apartamento_casa","industrial"],"yearsSince":["4","3","2"],"zone":["Ciudad de Panamá (San Francisco / Punta Pacífica / Marbella)","Costa del Este / Santa María / Chanis","Casco Viejo / Bella Vista / El Cangrejo / Obarrio","Panamá Oeste (Costa Verde / Arraiján / La Chorrera)","Coronado / Playas / Interior"],"urgency":["Inspección de Bomberos / Permiso pendiente (Urgente)","Renovación trienal obligatoria del PH / Restaurante","Corte o reconexión con Tropigas / Panagas","Requisito de aseguradora o junta directiva"],"provider":["Tropigas","Panagas","Tanque propio / Otro"]};
-  const SPEC = {"es":{"start":"Hola, solicito una cotización de hermeticidad de gas","fields":[{"id":"propType","label":"Inmueble","values":["PH completo","Restaurante o cocina comercial","Apartamento o casa","Hotel o industria"]},{"id":"units","label":"Unidades o salidas"},{"id":"yearsSince","label":"Última prueba","values":["Más de 3 años o sin constancia","Hace 3 años","Hace menos de 3 años"]},{"id":"zone","label":"Zona","values":["Ciudad de Panamá","Costa del Este o Santa María","Bella Vista, Obarrio o Casco Viejo","Panamá Oeste","Coronado o interior"]},{"id":"urgency","label":"Motivo","values":["Inspección de Bomberos o permiso","Renovación","Corte o reconexión","Aseguradora o junta directiva"]},{"id":"provider","label":"Distribuidora","values":["Tropigas","Panagas","Tanque propio u otra"]}],"marker":"[GAS-V1|es] ","terms":"Autorizo a Red Hermeticidad Gas Panamá a compartir mi número de WhatsApp y los datos de esta consulta con Incergas únicamente para contactarme, confirmar cobertura y cotizar la prueba de gas.","review_zones":["Panamá Oeste","Coronado o interior"]},"en":{"start":"Hi, I would like a gas tightness test quote","fields":[{"id":"propType","label":"Property","values":["Entire condo building","Restaurant or commercial kitchen","Apartment or house","Hotel or industrial facility"]},{"id":"units","label":"Units or outlets"},{"id":"yearsSince","label":"Last test","values":["Over 3 years ago or no record","3 years ago","Under 3 years ago"]},{"id":"zone","label":"Area","values":["Panama City","Costa del Este or Santa María","Bella Vista, Obarrio or Casco Viejo","Panama West","Coronado or interior"]},{"id":"urgency","label":"Reason","values":["Fire department inspection or permit","Renewal","Disconnection or reconnection","Insurer or board"]},{"id":"provider","label":"Supplier","values":["Tropigas","Panagas","Private tank or other"]}],"marker":"[GAS-V1|en] ","terms":"I authorize Panama Gas Certification Network to share my WhatsApp number and these inquiry details with Incergas only to contact me, confirm coverage and quote the gas test.","review_zones":["Panama West","Coronado or interior"]}};
-  let draft;
-  const form = document.getElementById("gasForm");
-  const consent = form.querySelector("#ley81Consent");
-  const statement = consent.closest("label").querySelector("span");
-  const panel = document.getElementById("resultPanel");
-  const status = document.createElement("p");
-  status.id = "coverage";
-  status.setAttribute("role","status");
-  status.hidden = true;
-  consent.closest("label").before(status);
-
-  function newRef() {
-    const date = new Date(Date.now() - 5 * 3600000).toISOString().slice(0,10).replace(/-/g,"");
-    const suffix = Array.from(crypto.getRandomValues(new Uint8Array(4)), n => n.toString(16).padStart(2,"0")).join("").toUpperCase();
-    return PREFIX + "-" + date + "-" + suffix;
-  }
-
-  function invalidate() {
-    draft = null;
-    consent.checked = false;
-    panel.replaceChildren();
-    panel.classList.remove("show");
-  }
-
-  function showUI(lang) {
-    invalidate();
-    const spec = SPEC[lang];
-    for (const field of spec.fields) {
-      const el = form.querySelector("#" + field.id);
-      if (el.options) for (const opt of el.options) {
-        const idx = FIELDS[field.id].indexOf(opt.value);
-        if (idx >= 0) opt.textContent = field.values[idx];
-      }
-    }
-    updateCoverage();
-  }
-
-  function updateCoverage() {
-    const lang = getLang();
-    const idx = FIELDS.zone.indexOf(form.querySelector("#zone").value);
-    const zone = SPEC[lang].fields.find(f => f.id === "zone").values[idx];
-    status.hidden = !SPEC[lang].review_zones.includes(zone);
-    status.textContent = status.hidden ? "" : lang === "es"
-      ? "Cobertura por confirmar. Revisaremos la zona antes de compartir tu solicitud. No hay visita reservada."
-      : "Coverage needs review. We will check the area before sharing this request. No visit is booked.";
-  }
-
-  function snapshot() {
-    const lang = getLang();
-    const spec = SPEC[lang];
-    if (!consent.checked || !form.checkValidity() || statement.textContent !== spec.terms ||
-        !/^[1-9][0-9]{7,14}$/.test(cfg.whatsappNumber) || cfg.leadPrefix !== PREFIX || cfg.webhookUrl) return null;
-    const lines = [];
-    for (const {id, label, values} of spec.fields) {
-      const el = form.querySelector("#" + id);
-      let value;
-      if (id === "units") {
-        const n = Number(el.value);
-        if (!Number.isInteger(n) || n < 1 || n > 500) return null;
-        value = String(n);
-      } else {
-        const i = FIELDS[id].indexOf(el.value);
-        if (i < 0 || el.selectedOptions[0]?.textContent !== values[i]) return null;
-        value = values[i];
-      }
-      lines.push(label + ": " + value);
-    }
-    return [lang, cfg.whatsappNumber, ...lines].join("\n");
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    const lang = getLang();
-    const spec = SPEC[lang];
-    const es = lang === "es";
-    const key = snapshot();
-    if (!key || (draft && draft.key !== key)) {
-      invalidate();
-      panel.textContent = es ? "Revisa los datos y vuelve a confirmar el permiso." : "Check your details and confirm consent again.";
-      panel.classList.add("show");
-      return;
-    }
-    if (!draft) draft = {key, id:newRef()};
-    const {id} = draft;
-    const msg = [spec.start + " (" + id + ").", ...key.split("\n").slice(2), requestSource, spec.marker + spec.terms].join("\n");
-    const title = document.createElement("strong");
-    title.textContent = es ? "Falta enviar el WhatsApp" : "One step left. Send the message";
-    const info = document.createElement("p");
-    info.textContent = es
-      ? "Abre WhatsApp, revisa el borrador y pulsa Enviar. La solicitud " + id + " aún no se ha enviado."
-      : "Open WhatsApp, review the draft and tap Send. Request " + id + " has not been sent yet.";
-    const link = document.createElement("a");
-    link.className = "wa-link";
-    link.textContent = es ? "Revisar en WhatsApp →" : "Review in WhatsApp →";
-    link.href = "https://wa.me/" + cfg.whatsappNumber + "?text=" + encodeURIComponent(msg);
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    function check(ev) {
-      if (draft?.id !== id || snapshot() !== key) {
-        ev.preventDefault();
-        link.removeAttribute("href");
-        invalidate();
-      }
-    }
-    link.addEventListener("click",check);
-    link.addEventListener("auxclick",check);
-    const details = document.createElement("details");
-    const label = document.createElement("summary");
-    label.textContent = es ? "Ver el mensaje completo" : "Read full message";
-    const preview = document.createElement("p");
-    preview.className = "draft-preview";
-    preview.textContent = msg;
-    details.append(label,preview);
-    panel.replaceChildren(title,info,link,details);
-    panel.tabIndex = -1;
-    panel.classList.add("show");
-    panel.focus({preventScroll:true});
-    panel.scrollIntoView({block:"nearest",behavior:"instant"});
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    // No name, telephone, email, document URL or free text is needed for intake.
-    for (const id of ["fullName","phone","email","notes"]) {
-      const box = form.querySelector("#"+id)?.closest(".field");
-      const row = box?.closest(".two-col");
-      box?.remove();
-      if (row && !row.querySelector(".field")) row.remove();
-    }
-    const button = form.querySelector("button[type=submit]");
-    button.dataset.es = "Preparar mensaje de WhatsApp →";
-    button.dataset.en = "Prepare WhatsApp message →";
-    const note = form.querySelector(".form-note");
-    note.dataset.es = "Podrás revisar el texto antes de enviarlo. No hace falta escribir tu número aquí.";
-    note.dataset.en = "Review the message before sending. No need to enter your number here.";
-    const sub = form.closest(".card").querySelector(".sub");
-    sub.dataset.es = "El valor es orientativo. Para pedir una cotización, revisa el mensaje y envíalo desde tu WhatsApp.";
-    sub.dataset.en = "This is a budget estimate. To request a quote, review the message and send it from WhatsApp.";
-    statement.dataset.es = SPEC.es.terms;
-    statement.dataset.en = SPEC.en.terms;
-    for (const ev of ["input","change"]) form.addEventListener(ev,event => {
-      if (event.target !== consent || !consent.checked) invalidate();
-      updateCoverage();
-      refreshCalc();
-    });
-    form.addEventListener("reset", () => {
-      invalidate();
-      queueMicrotask(() => {updateCoverage(); refreshCalc();});
-    });
-    form.addEventListener("submit",handleSubmit);
-    window.addEventListener("pageshow", invalidate);
-    for (const btn of document.querySelectorAll("[data-lang-btn]")) {
-      btn.addEventListener("click",() => setLang(btn.dataset.langBtn, true));
-    }
-    const zone = document.body.dataset.defaultZone;
-    if (FIELDS.zone.includes(zone)) form.querySelector("#zone").value = zone;
-    addUI();
-    setLang(linkLanguage() || getLang());
-    window.addEventListener("popstate", () => {
-      // A fragment jump does not change language, including when history is blocked.
-      if (location.search === renderedSearch) return;
-      renderedSearch = location.search;
-      const restored = linkLanguage() || cfg.defaultLang;
-      if (restored !== getLang()) setLang(restored);
-    });
-    const fallback = document.getElementById("quote-unavailable");
-    if (fallback && form) {
-      form.hidden = false;
-      fallback.hidden = true;
-    }
+const $=id=>document.getElementById(id), app=$('app'), drawer=$('drawer');
+const route=document.documentElement.dataset.route||'';
+const languageKey=kind==='property'?'inspect_lang':kind+'_lang';
+let lang=linkLanguage()||cfg.defaultLang;
+try {
+  const saved=localStorage.getItem(languageKey);
+  if(!linkLanguage()&&['en','es'].includes(saved))lang=saved;
+} catch(_) {}
+const t=(en,es)=>lang==='en'?en:es, money=n=>'$'+n.toLocaleString('en-US'), range=(a,b)=>money(a)+'–'+money(b);
+const icons={
+  down:'<path d="m6 9 6 6 6-6"/>',
+  right:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  close:'<path d="M6 6l12 12M6 18 18 6"/>',
+  pin:'<path d="M20 10c0 5.8-8 12-8 12S4 15.8 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/>',
+  floor:'<path d="M10 3H3v18h18V3h-6M3 11h6v5m0 5v-1m12-9h-5m-3 0H9"/>',
+  plus:'<path d="M4 12h16M12 4v16"/>',
+  minus:'<path d="M4 12h16"/>',
+  chat:'<path d="M4 16.6a9.3 9.3 0 1 1 3.4 3.2L2.7 21z"/><path d="M8 7q-.9.25-.65 2.1c.55 4.3 4.3 7.3 7.45 7.3q1.6 0 1.85-1.65l-2.65-1.38-1.15 1.02a8.3 8.3 0 0 1-3.32-3.22l.95-1.32L9.15 7Z" fill="currentColor" stroke="none"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+  plane:'<path d="M20 3c-1.9-1.7-4.1 1.4-6.9 4.1L3 6.1 1 8l8.3 3.8-4.4 5.8-2.7-.3-1.2 1.2 4.4 1.6 1.6 3.3 1.1-1.5-.1-2.6 5.6-4L17.4 23l1.8-1.9-1.1-10.3C20.8 8 23.1 5 20 3Z" fill="currentColor" stroke="none"/>',
+  alert:'<path d="m10.4 4.5-8 14a1.8 1.8 0 0 0 1.6 2.7h16a1.8 1.8 0 0 0 1.6-2.7l-8-14a1.85 1.85 0 0 0-3.2 0ZM12 9v5m0 3v.1"/>'
+};
+const icon=n=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[n]+'</svg>';
+const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const values=id=>SPEC[lang].fields.find(f=>f.id===id).values;
+const val=id=>values(id)[FIELDS[id].indexOf(state[id])];
+const pick=(id,label,names=values(id),glyph='',placeholder=false)=>`<label class="pick${glyph?' withico':''}" for="${id}"><span>${label}</span>${glyph?icon(glyph):''}<select id="${id}" required data-field>${placeholder?'<option disabled '+(!state[id]?'selected':'')+' value="">'+t('Choose…','Elige…')+'</option>':''}${names.map((n,i)=>'<option '+(FIELDS[id][i]===state[id]?'selected ':'')+'value="'+escapeHTML(FIELDS[id][i])+'">'+escapeHTML(n)+'</option>').join('')}</select>${icon('down')}</label>`;
+const languages=()=>`<nav class="langs" aria-label="${t('Language','Idioma')}">${['en','es'].map(l=>`<button type="button" lang="${l}" aria-pressed="${lang===l}" data-lang="${l}">${l.toUpperCase()}</button>`).join('')}</nav>`;
+const cta=label=>`<button class="primary" type="button" id="start">${icon('chat')}<span>${label}</span>${icon('right')}</button>`;
+const number=(id,label,limit)=>`<div class="number"><label for="${id}">${label}</label><div><button type="button" data-step="-1" aria-label="${t('Decrease','Reducir')}">${icon('minus')}</button><input id="${id}" data-field type="number" required min="1" max="${limit}" inputmode="numeric" step="1" value="${escapeHTML(state[id])}"><button type="button" data-step="1" aria-label="${t('Increase','Aumentar')}">${icon('plus')}</button></div></div>`;
+const imageSet=src=>src.replace('.webp','-800.webp')+' 800w, '+src+' 1440w';
+function figure(alt){
+  const src=areaPhotos[state.zone]||photo;
+  return `<img src="${src}" srcset="${imageSet(src)}" sizes="(max-width: 820px) 100vw, (max-width: 1600px) 50vw, 800px" width="1440" height="960" alt="${escapeHTML(alt)}" decoding="async" fetchpriority="high">`;
+}
+function bottom(label,questions,partner){
+  return `<section class="bottom wrap" id="faq"><div><h2>${label}</h2></div><div>${questions.map(([title,copy])=>`<details><summary>${title}${icon('plus')}</summary><p>${copy}</p></details>`).join('')}</div></section>`;
+}
+function draw(selected=false){
+  document.documentElement.lang=lang;
+  app.innerHTML=page();
+  app.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{e.preventDefault();const target=$(a.getAttribute('href').slice(1));if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}});
+  app.querySelectorAll('[data-lang]').forEach(el=>el.onclick=()=>{if(el.dataset.lang!==lang){lang=el.dataset.lang;try{localStorage.setItem(languageKey,lang)}catch(_){}draw(true);app.querySelector('[data-lang="'+lang+'"]').focus({preventScroll:true})}});
+  app.querySelectorAll('[data-field]').forEach(el=>el.oninput=el.onchange=()=>{state[el.id]=el.value;refresh()});
+  app.querySelectorAll('[data-step]').forEach(el=>el.onclick=()=>{
+    const box=el.parentElement.querySelector('input');
+    box.value=String(Math.min(Number(box.max),Math.max(1,(+box.value||0)+Number(el.dataset.step))));
+    box.dispatchEvent(new Event('input'))
   });
+  if(typeof activate==='function')activate();
+  $('start').onclick=()=>{if($('start').disabled)return;showQuote()};
+  refresh();
+  document.querySelectorAll('[data-en][data-es]').forEach(el=>el.textContent=el.dataset[lang]);
+  const desc=document.querySelector('meta[name="description"]');
+  if(desc)desc.content=desc.getAttribute('data-meta-'+lang);
+  syncLanguageLinks(lang,selected);
+  renderedSearch=location.search;
+  try{installSharing(lang)}catch(_){}
+}
+
+const state={propType:'ph_completo',units:'40',zone:({'city':FIELDS.zone[0],'sf':FIELDS.zone[0],'east':FIELDS.zone[1],'west':FIELDS.zone[3]})[route]||'',urgency:'',provider:'',yearsSince:''};
+const partner='Incergas';
+const logo='<svg viewBox="0 0 44 38" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M6 30a18 18 0 1 1 32 0M5 20h5m24 0h5M22 4v6M10 9l4 5"/><path stroke="#e69300" d="M20 27 34 10"/><circle cx="20" cy="27" r="4" fill="currentColor" stroke="none"/></svg>';
+const safety=()=>`<aside class="safety"><div class="wrap">${icon('alert')}<p>${t('<strong>Smell gas? Evacuate immediately.</strong> From a safe place, call 103. Do not wait for a quote.','<strong>¿Hueles gas? Evacúa de inmediato</strong> y llama al 103 desde un lugar seguro. No esperes una cotización.')}</p></div></aside>`;
+const unit=()=>state.propType==='ph_completo'?t('Apartments','Apartamentos'):t('Outlets','Salidas de gas');
+const types=()=>t(['Building','Restaurant','Apartment / house','Industrial'],['PH completo','Restaurante','Apto. o casa','Industria']);
+function page(){
+  return `<header class="top wrap"><a href="/" class="brand">${logo}<div>Hermeticidad<span>Gas Panamá</span></div></a><a href="#faq">${t('Questions','Preguntas frecuentes')}</a>${languages()}</header>
+  ${safety()}
+  <main><section class="gasHero wrap"><div class="gasTitle">${['city','sf','east','west'].includes(route)?'<div class="zoneName">'+icon('pin')+({city:t('Panama City','Ciudad de Panamá'),sf:'San Francisco · Punta Pacífica',east:'Costa del Este · Santa María',west:'Panamá Oeste · Costa Verde'})[route]+'</div>':''}<h1>${t('Gas tightness <br>testing in Panama','Prueba de <br>hermeticidad <span class="gasPhrase">de gas</span>')}</h1><p>${route==='sf'?t('For San Francisco or Punta Pacífica, choose Panama City.','Para San Francisco o Punta Pacífica, elige Ciudad de Panamá.'):t('Estimate the cost by building or outlet.','Calcula el costo por inmueble o salida de gas.')}</p></div><figure>${figure(t('Illustration of a gauge connected to a yellow pipe','Ilustración de un manómetro en una tubería amarilla'))}</figure></section>
+  <section id="calculadora" class="gasTool wrap"><div class="gasInputs">
+  <fieldset><legend>${t('Property type','Tipo de inmueble')}</legend><div class="types">${types().map((x,i)=>`<label><input type="radio" name="gasType" value="${i}" ${state.propType===FIELDS.propType[i]?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>
+  <div class="units">${number('units',unit(),500)}<span id="basis"></span></div>
+  </div><div id="precios" class="gasResult"><div class="priceLine"><span>${t('Estimated total','Total estimado')}</span><div class="price" aria-live="polite"><span id="price"></span><small>USD</small></div></div>
+  <p id="allowance"></p>${cta(t('Request a quote','Solicitar cotización'))}
+  <p class="disclose">${route==='west'?t('Coverage in Panama West needs review before sharing your request.','Hay que verificar la cobertura en Panamá Oeste antes de compartir tu solicitud.'):t('Incergas confirms coverage and pricing. Review the request before sending it on WhatsApp.','Incergas confirma cobertura y precio. Revisa la solicitud antes de enviarla por WhatsApp.')}</p></div></section>
+  ${bottom(t('Before hiring','Antes de contratar'),[
+    [t('What should the quote include?','¿Qué debe incluir la cotización?'),t('Ask for the number of outlets or apartments covered, access requirements, report delivery date and a breakdown of any additional costs.','Pide el número de salidas o apartamentos incluidos, los requisitos de acceso, la fecha de entrega del informe y el detalle de gastos adicionales.')],
+    [t('How do I check the provider?','¿Cómo verifico al profesional?'),t('Ask who will carry out the test and request their credentials. Confirm who signs the report.','Solicita el nombre de quien hará la prueba y su constancia de idoneidad. Confirma quién firma el informe.')],
+    [t('Can I check when my last test expires?','¿Cuándo vence mi última prueba?'),t('Ask the building manager for the last report and confirm the relevant dates with the professional. The calculator cannot determine compliance.','Pide a la administración el último informe y confirma las fechas con el profesional. La calculadora no determina la vigencia de un certificado.')]],'Red Hermeticidad Gas Panamá')}</main>`;
+}
+function activate(){
+  document.querySelectorAll('[name=gasType]').forEach(r=>r.onchange=()=>{
+    state.propType=FIELDS.propType[+r.value];
+    state.units=['40','4','1','10'][+r.value];
+    $('units').value=state.units; document.querySelector('[for=units]').textContent=unit();refresh()
+  })
+}
+function refresh(){
+  const valid=$('units').validity.valid, r=estimateGasTest(state.propType,state.units,state.yearsSince);
+  $('start').disabled=!valid;
+  $('price').textContent=valid?range(r.minTotal,r.maxTotal):'—';
+  if($('price').classList)$('price').classList.toggle('wide',$('price').textContent.length>14);
+  $('allowance').textContent=valid?t('Includes a $50 allowance for possible expenses.','Incluye una reserva de $50 para posibles gastos.'):t('Enter a number from 1 to 500.','Ingresa un número de 1 a 500.');
+  $('basis').textContent=state.propType==='ph_completo'?t('How many units are in the building?','¿Cuántos apartamentos tiene el PH?'):t('How many gas outlets are there?','¿Cuántas salidas de gas hay?');
+}
+function brief(){return val('propType')+' · '+state.units+' '+(+state.units===1?(state.propType==='ph_completo'?t('apartment','apartamento'):t('outlet','salida de gas')):unit().toLowerCase())}
+function fields(){return ['zone','yearsSince','urgency','provider'].map(id=>pick(id,SPEC[lang].fields.find(f=>f.id===id).label,values(id),'',true)).join('')+'<p class="note" id="review" hidden></p>'}
+
+// The intake service recognizes these exact lines. A click never records a case.
+function validName(value) {
+  return value.trim() && value.length<=100 && !/(?:PET|INSP|GAS|SOLAR)-[0-9]{6,8}-|[\u0000-\u001f\u007f-\u009f\u2028\u2029\[\]]/i.test(value);
+}
+function termsFor(depart) {
+  return depart ? t('I want a reply on this WhatsApp line. I do not authorize sharing my details with third parties.','Quiero recibir la respuesta en este WhatsApp. No autorizo compartir mis datos con terceros.') : SPEC[lang].terms;
+}
+function buildDraft(depart=false, reference='') {
+  if(!configured()) return '';
+  const day = new Date(Date.now()-5*3600000).toISOString().slice(0,10).replaceAll('-','');
+  const ref = reference || prefix+'-'+day+'-'+Array.from(crypto.getRandomValues(new Uint8Array(kind==='pet'?5:4)), b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  if(depart) return kind!=='pet'?'':t('Please review a request to travel with my pet from Panama','Solicito revisión manual para viajar con mi mascota desde Panamá')+' ('+ref+').\n'+termsFor(true);
+  if(!Object.entries(FIELDS).every(([field,choices])=>choices.includes(state[field]))) return '';
+  const spec=SPEC[lang];
+  if(kind==='pet'){
+    if(!validName(state.fullName)||!(Number.isInteger(+state.petCount)&&+state.petCount>=1&&+state.petCount<=8))return '';
+    const r=calculatePetImport(state.petCount,state.serviceTier,state.arrivalDate);
+    if(!r.arrivalDate || r.arrivalDate<addDays('',0))return '';
+    const estimate=money(r.minTotal)+' - '+money(r.maxTotal)+' USD';
+    const lines=lang==='es' ? [
+      'Hola, solicito cotización para importar mascota(s) a Panamá ('+ref+').',
+      'Nombre: '+state.fullName.trim(),'Origen: '+state.origin+' → Destino: '+state.destination,
+      'Mascotas: '+r.petCount+' ('+state.petType+')','Fecha vuelo: '+r.arrivalDate,
+      'Servicio: '+state.serviceTier,'Estimado: '+estimate
+    ] : [
+      'Hi, requesting a Panama pet import & Tocumen clearance quote ('+ref+').',
+      'Name: '+state.fullName.trim(),'Route: '+state.origin+' -> '+state.destination,
+      'Pets: '+r.petCount+' ('+state.petType+')','Target arrival: '+r.arrivalDate,
+      'Service: '+state.serviceTier,'Estimate: '+estimate
+    ];
+    return [...lines,requestSource,'[PET-V1|'+ref+'|'+lang+'] '+spec.terms].join('\n');
+  }
+  if(kind==='gas' && !(Number.isInteger(+state.units)&&+state.units>=1&&+state.units<=500))return '';
+  const lines=spec.fields.map(({id,label})=>label+': '+(id==='units'?String(+state.units):val(id)));
+  return [spec.start+' ('+ref+').',...lines,requestSource,spec.marker+spec.terms].join('\n');
+}
+function showQuote(depart=false) {
+  const pet=kind==='pet',gas=kind==='gas',terms=termsFor(depart);
+  const title=depart?t('Leaving Panama','Salida de Panamá'):pet?t('Your travel plans','Tu plan de viaje'):gas?t('Test details','Datos de la prueba'):t('Your inspection','Tu inspección');
+  const explanation=depart?t('Departures need a separate review. The arrival budget does not apply.','Las salidas se revisan por separado. El costo de llegada no aplica.'):brief();
+  const extra=pet&&!depart?t('Your request goes to Panama Pet Import Network. We must confirm provider availability before sharing your itinerary.','Tu consulta llega a Red Importación de Mascotas Panamá. Debemos confirmar disponibilidad antes de compartir tu itinerario.'):'';
+  drawer.innerHTML=`<div class="sheetHeader"><b>${t('Request a quote','Pedir cotización')}</b><button class="drawer-close" type="button" aria-label="${t('Close','Cerrar')}">${icon('close')}</button></div>
+  <div class="sheet"><h2 id="dtitle">${title}</h2>
+  <div class="summary"><span>${escapeHTML(explanation)}</span>${depart?'':'<strong>'+$('price').textContent+' USD</strong>'}</div>
+  <form id="request" autocomplete="off"><div class="morefields">${depart?'':fields()}</div>
+  ${extra?'<p class="note">'+extra+'</p>':''}
+  <label class="consent"><input type="checkbox" id="agree" required><span>${escapeHTML(terms)}</span></label>
+  <p role="alert" id="issue" hidden></p>
+  <button type="submit" class="primary">${icon('chat')}${t('Review WhatsApp draft','Revisar borrador de WhatsApp')}${icon('right')}</button>
+  <p class="note">${t('No payment or booking here. You choose whether to send.','Sin cobros ni reservas aquí. Tú decides si lo envías.')}</p></form>
+  <div id="draft" hidden><h3 class="draftHeading" tabindex="-1">${t('One step left','Falta un paso')}</h3>
+  <p class="note">${t('Open WhatsApp and tap Send to deliver your request. Nothing has been sent yet.','Abre WhatsApp y pulsa Enviar para entregar tu solicitud. Todavía no se ha enviado.')}</p>
+  <a class="primary wa-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${icon('chat')}${t('Open WhatsApp','Abrir WhatsApp')}${icon('right')}</a>
+  <button type="button" id="edit">${t('Edit details','Editar datos')}</button>
+  <details open><summary>${t('Your WhatsApp message','Tu mensaje de WhatsApp')}${icon('plus')}</summary><p id="message" dir="auto"></p></details></div></div>`;
+  drawer.querySelector('.drawer-close').onclick=()=>drawer.close();
+  const consent=$('agree'),req=$('request'),draft=$('draft'),link=draft.querySelector('a'),error=$('issue');
+  const statement=drawer.querySelector('.consent span');
+  let approved='', prepared='', number='';
+  function snapshot(){
+    if(!configured()||!drawer.open||statement.textContent!==termsFor(depart))return '';
+    if(!depart){
+      for(const el of document.querySelectorAll('[data-field]')){
+        if(!el.validity.valid||state[el.id]!==el.value)return '';
+        if(el.tagName==='SELECT'&&req.contains(el)&&el.selectedOptions[0]?.textContent!==val(el.id))return '';
+      }
+      if(gas&&FIELDS.propType[+document.querySelector('[name=gasType]:checked')?.value]!==state.propType)return '';
+      if(pet&&(!validName(state.fullName)||state.arrivalDate<addDays('',0)))return '';
+    }
+    return JSON.stringify([lang,cfg.whatsappNumber,depart,terms,depart?{}:state]);
+  }
+  function clear(){
+    approved=prepared=number='';
+    consent.checked=false;
+    link.removeAttribute('href');
+    $('message').textContent='';
+    req.hidden=false;draft.hidden=true;error.hidden=true;
+  }
+  function fail(){
+    clear();
+    error.textContent=t('Check the details and confirm permission again.','Revisa los datos y confirma la autorización de nuevo.');
+    error.hidden=false;error.scrollIntoView({block:'nearest'});
+  }
+  function review(){
+    if(pet&&!depart){
+      const n=$('fullName');
+      n.setCustomValidity(n.value&&!validName(n.value)?t('Check your name.','Revisa el nombre.'):'');
+      $('arrivalDate').min=addDays('',0);
+      timeline();
+    }
+    if(gas){
+      const flag=$('review');
+      flag.hidden=!SPEC[lang].review_zones.includes(val('zone'));
+      flag.textContent=t('We must confirm coverage in this area before sharing your request.','Debemos confirmar la cobertura de esta zona antes de compartir tu solicitud.');
+    }
+  }
+  req.querySelectorAll('[data-field]').forEach(el=>{
+    el.oninput=el.onchange=()=>{if(state[el.id]!==el.value){state[el.id]=el.value;clear()}review()};
+  });
+  consent.onchange=()=>{if(!consent.checked)clear();else approved=snapshot()};
+  req.onreset=()=>drawer.close();
+  req.onsubmit=ev=>{
+    ev.preventDefault();review();
+    if(req.hidden)return;
+    if(!req.reportValidity()||!consent.checked||!approved||approved!==snapshot())return fail();
+    const msg=buildDraft(depart);
+    if(!msg||msg.length>1000)return fail();
+    number=cfg.whatsappNumber;
+    prepared='https://wa.me/'+number+'?text='+encodeURIComponent(msg);
+    $('message').textContent=msg;link.href=prepared;
+    req.hidden=true;draft.hidden=false;drawer.scrollTop=0;
+    draft.querySelector('h3').focus({preventScroll:true});
+  };
+  function check(e){
+    if(!consent.checked||!approved||approved!==snapshot()||!prepared||link.href!==prepared||cfg.whatsappNumber!==number||draft.hidden){
+      e.preventDefault();fail();
+    }
+  }
+  for(const ev of ['click','auxclick','contextmenu'])link.addEventListener(ev,check);
+  $('edit').onclick=()=>{clear();drawer.scrollTop=0;req.querySelector('select,input').focus({preventScroll:true})};
+  review();drawer.showModal();drawer.scrollTop=0;
+}
+function dismiss(){
+  if(drawer.open)drawer.close();
+  drawer.replaceChildren();
+}
+
+function boot(){
+  if(!configured()||!drawer||!drawer.showModal||!window.crypto?.getRandomValues||!app)return;
+  drawer.addEventListener('close',()=>{if(!drawer.open)drawer.replaceChildren()});
+  drawer.addEventListener('click',e=>{
+    if(e.target!==drawer)return;
+    const b=drawer.getBoundingClientRect();
+    if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)drawer.close();
+  });
+  window.addEventListener('pagehide',dismiss);
+  window.addEventListener('pageshow',e=>{if(e.persisted){dismiss();draw()}});
+  window.addEventListener('popstate',()=>{
+    dismiss();
+    if(location.search===renderedSearch)return;
+    lang=linkLanguage()||cfg.defaultLang;draw();
+  });
+  draw();
+  document.body.classList.add('ready');
+  const hash=location.hash.slice(1);
+  if(hash && $(hash))$(hash).scrollIntoView({block:'start'});
+}
+  boot();
 })();
